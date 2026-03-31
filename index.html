@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Edge Maps SaaS</title>
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.css" rel="stylesheet">
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.js"></script>
+    <script src="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.2.0/mapbox-gl-directions.js"></script>
+    <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/plugins/mapbox-gl-directions/v4.2.0/mapbox-gl-directions.css">
+    <style>
+        body { margin: 0; padding: 0; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+       .start-btn { 
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            z-index: 1; padding: 15px 30px; background: #007bff; color: white;
+            border: none; border-radius: 25px; font-weight: bold; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <button class="start-btn" id="start-navigation">START</button>
+
+    <script>
+        // Replace with your actual token or fetch from environment
+        mapboxgl.accessToken = 'YOUR_MAPBOX_PUBLIC_TOKEN';
+
+        const map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/standard', // 3D-ready style
+            center: [-74.006, 40.7128], // Starting at NYC
+            zoom: 12
+        });
+
+        // 1. Picking Start and Destination UI
+        const directions = new MapboxDirections({
+            accessToken: mapboxgl.accessToken,
+            unit: 'metric',
+            profile: 'mapbox/driving'
+        });
+        map.addControl(directions, 'top-left');
+
+        // 2. Add Geolocation Control (for "Current Location")
+        const geolocate = new mapboxgl.GeolocateControl({
+            positionOptions: { enableHighAccuracy: true },
+            trackUserLocation: true,
+            showUserHeading: true
+        });
+        map.addControl(geolocate);
+
+        // 3. Navigation "Start" Logic
+        document.getElementById('start-navigation').addEventListener('click', () => {
+            // Trigger the geolocation to find current position
+            geolocate.trigger();
+
+            // When location is found, zoom down to "Street View" feel
+            geolocate.on('geolocate', (e) => {
+                map.flyTo({
+                    center: [e.coords.longitude, e.coords.latitude],
+                    zoom: 18, // High zoom for street level
+                    pitch: 75, // Tilt for 3D perspective
+                    bearing: 0,
+                    essential: true
+                });
+            });
+        });
+    </script>
+</body>
+</html>
